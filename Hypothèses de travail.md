@@ -1,53 +1,57 @@
-﻿# Hypothèses de travail — porteur de conteneurs
+# Hypothèses de travail — portique à conteneurs
 
-**Statut :** hypothèses initiales à confirmer par les mesures de la maquette et les essais du robot.
+**Statut :** hypothèses initiales à confirmer par les mesures de la maquette et les essais du robot. Les dimensions et positions du fichier JSON sont exprimées en millimètres.
 
-## 1. Espace de travail
+## 1. Espace de travail et zones
 
-- Longueur selon X : **1 m (100 cm)**.
-- Largeur selon Y : **50 cm**.
-- Origine de la carte : coin inférieur gauche de la zone; X suit la longueur et Y suit la largeur.
-- Hauteur libre de la zone : **non précisée**; elle reste à mesurer.
+- Dimensions hors tout : **100 cm selon X × 50 cm selon Y**.
+- Origine de la carte : coin inférieur gauche; X suit la longueur et Y suit la largeur.
+- La zone de stockage occupe **80 × 50 cm**, de X = 0 à 800 mm.
+- La zone de transport occupe **20 × 50 cm**, de X = 800 à 1 000 mm.
+- Les zones se touchent sans recouvrement et couvrent toute la surface de travail.
+- La hauteur libre au-dessus de la carte reste à mesurer.
 
-## 2. Dimensions et orientation des conteneurs
+## 2. Conteneurs
 
-- Chaque conteneur mesure **10 cm × 5 cm × 5 cm**.
-- Pour le calcul de la grille, on suppose que le côté de **10 cm est orienté selon X** et celui de **5 cm selon Y**.
-- L’orientation des conteneurs reste identique sur toute la grille.
-- Un empilement peut comporter au maximum **5 conteneurs**. Sans espace vertical entre eux, cela correspond à une hauteur de pile de **25 cm**. Le jeu vertical nécessaire au robot n’est pas inclus dans cette estimation.
+- Chaque conteneur mesure **100 × 50 × 50 mm**.
+- Il est orienté avec son côté de 100 mm selon X et celui de 50 mm selon Y.
+- Une pile de stockage comporte au maximum **5 conteneurs**. Avec des niveaux espacés de 50 mm, son sommet théorique est à 250 mm, hors jeu de prise.
+- Le fichier de départ prévoit **60 conteneurs**; leurs identifiants sont uniques.
+- Un conteneur est soit sur une position de stockage, soit chargé dans un camion. Un conteneur ne peut être affecté qu'à un seul emplacement à la fois.
 
-## 3. Grille de rangement
+## 3. Positions de stockage
 
-- La zone contient **7 positions selon X et 7 selon Y**, soit **49 positions de pile au sol**.
-- Chaque position de pile a jusqu’à **5 niveaux**; la capacité théorique est donc de **49 × 5 = 245 conteneurs**.
-- Le nombre prévu pour le projet est de **60 conteneurs**, chacun avec un identifiant unique.
-- Hypothèse de répartition initiale : **38 piles d’un conteneur et 11 piles de deux conteneurs**, soit 60 conteneurs répartis sur 49 positions au sol.
+- La grille comporte **7 colonnes × 7 rangées**, soit **49 positions au sol** et une capacité théorique de 245 conteneurs.
+- Le centre d'une position de colonne `c` et de rangée `r` est : X = 50 + (c − 1) × 116,6667 mm; Y = 25 + (r − 1) × 75 mm, avec `c` et `r` de 1 à 7.
+- Selon X, les six intervalles mesurent environ **16,67 mm** : (800 − 7 × 100) ÷ 6.
+- Selon Y, les six intervalles mesurent **25 mm** : (500 − 7 × 50) ÷ 6.
+- Aucune marge de sécurité n'est réservée aux bords; les empreintes des conteneurs atteignent donc les limites de la zone.
+- Les niveaux commencent à 1 au sol. Un niveau supérieur n'est valide que si tous les niveaux inférieurs sont occupés.
+- La graine et la répartition aléatoire des piles sont inscrites dans le JSON. L'exemple couvre plusieurs hauteurs de pile, y compris des positions vides.
 
-## 4. Espacement horizontal retenu pour cette hypothèse
+## 4. Zone de transport et camions
 
-On répartit le jeu disponible entre les **six intervalles intérieurs** de chaque axe. Les conteneurs extérieurs arrivent donc au bord de la zone; aucune marge de sécurité au bord n’est incluse.
+- La zone de transport offre **7 baies fixes**, alignées selon Y.
+- L'empreinte hypothétique d'un camion est de **150 × 50 mm** : 150 mm selon X et 50 mm selon Y.
+- Le centre en X des baies est à 900 mm. Leurs centres en Y sont répartis régulièrement, avec un jeu et une marge latérale de 18,75 mm.
+- Une baie contient au maximum **un camion**; une baie sans camion reste sélectionnable et apparaît comme vide.
+- Un camion présent peut transporter **un seul conteneur**. Le conteneur garde son orientation de stockage et repose centré sur le plateau arrière.
+- La hauteur de la surface du plateau est provisoirement fixée à **25 mm** pour l'affichage et la simulation. Cette valeur est configurable dans le JSON et doit être mesurée sur le vrai camion.
+- L'exemple JSON place quatre camions dans les baies 1, 2, 4 et 6; les baies 3, 5 et 7 sont libres. Les quatre camions démarrent sans chargement.
 
-- Selon X : (100 cm − 7 × 10 cm) ÷ 6 = **5 cm entre deux conteneurs**.
-- Selon Y : (50 cm − 7 × 5 cm) ÷ 6 = **2,5 cm entre deux conteneurs**.
-- Pas de la grille selon X : **15 cm** (10 cm de conteneur + 5 cm de jeu).
-- Pas de la grille selon Y : **7,5 cm** (5 cm de conteneur + 2,5 cm de jeu).
-- L’emprise totale des conteneurs est **70 cm × 35 cm**; les espaces intérieurs occupent les **30 cm restants selon X** et les **15 cm restants selon Y**.
+## 5. Simulation des mouvements
 
-Les coordonnées ci-dessus décrivent une hypothèse géométrique, pas encore une validation mécanique. Si une marge aux bords est nécessaire, une autre convention possible consiste à répartir le jeu également entre les conteneurs **et les deux bords** : 3,75 cm selon X et 1,875 cm selon Y. Ce choix modifierait les coordonnées de la grille et doit être arrêté avant la fabrication ou le calibrage final.
-
-## 5. Modèle de coordonnées proposé
-
-- La carte comporte **49 colonnes de pile (X, Y)**.
-- Chaque colonne comporte des niveaux numérotés de **1 à 5**, du bas vers le haut.
-- Le centre de la position est obtenu depuis le premier centre en ajoutant le pas de grille : 15 cm selon X et 7,5 cm selon Y.
-- Le niveau 1 a une hauteur de référence de **0 cm**; avec des conteneurs de 5 cm de haut, les niveaux suivants commencent théoriquement à 5, 10, 15 et 20 cm.
-- Un emplacement de niveau supérieur n’est valide que si les niveaux inférieurs de la même pile sont occupés. La position accessible pour un dépôt est le premier niveau libre au-dessus d’une pile continue.
+- Le robot ne saisit jamais directement un conteneur masqué. Pour atteindre un conteneur choisi sous d'autres conteneurs, il les déplace du haut vers le bas vers les piles de stockage valides les plus proches, puis prend le conteneur choisi.
+- Une destination de stockage doit être une position connue et avoir un niveau disponible sous la limite de cinq.
+- Une destination de transport doit être un camion présent et encore vide. Une baie libre ne peut pas recevoir directement un conteneur tant qu'aucun camion n'y est placé.
+- La simulation lève chaque conteneur au-dessus des piles puis le déplace vers son niveau de stockage ou le plateau du camion. Le mouvement complet et ses étapes sont enregistrés dans PostgreSQL comme une opération atomique; une erreur de sauvegarde restaure l'état initial de la simulation.
+- Les collisions et limites de hauteur restent à valider avec la mécanique réelle.
 
 ## 6. Points à confirmer sur la maquette
 
-1. Les dimensions utiles exactes de la zone, après retrait des marges, rails et obstacles.
-2. La présence ou non de marges de sécurité sur les quatre bords; les calculs principaux ci-dessus supposent qu’il n’y en a pas.
-3. Le jeu réel nécessaire entre conteneurs, selon le préhenseur, les tolérances de fabrication et les erreurs de positionnement.
-4. La hauteur libre et le jeu vertical nécessaires pour lever ou déposer un conteneur.
-5. L’orientation fixe des conteneurs et la façon de référencer leurs coordonnées : centre, coin ou point de prise.
-6. La confirmation par capteur ou caméra d’un déplacement avant de valider la nouvelle position dans la base de données.
+1. Les dimensions utiles après retrait des marges, rails et obstacles.
+2. Les marges et jeux minimaux autour des conteneurs et des camions.
+3. Les dimensions réelles du camion, sa cabine, la surface et la hauteur du plateau, ainsi que son orientation d'entrée.
+4. La hauteur libre et le dégagement vertical nécessaires à la prise et au transport.
+5. Le point de référence robot pour chaque position : centre, coin ou point de prise.
+6. La confirmation par capteur ou caméra d'un déplacement avant de valider la nouvelle position dans la base de données.

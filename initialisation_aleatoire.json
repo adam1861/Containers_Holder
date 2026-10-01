@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "name": "random_initialization_container_carrier",
   "random_seed": 799773805,
   "units": "mm",
@@ -21,7 +21,7 @@
     "max_levels": 5,
     "max_capacity": 245,
     "planned_container_count": 60,
-    "gap_x_mm": 50,
+    "gap_x_mm": 16.6667,
     "gap_y_mm": 25,
     "edge_margin_x_mm": 0,
     "edge_margin_y_mm": 0,
@@ -221,7 +221,7 @@
   "stacks": [
     {
       "code": "X01-Y01",
-      "x_mm": 50,
+      "x_mm": 50.0,
       "y_mm": 25,
       "levels": [
         "CONT-046",
@@ -233,7 +233,7 @@
     },
     {
       "code": "X02-Y01",
-      "x_mm": 200,
+      "x_mm": 166.67,
       "y_mm": 25,
       "levels": [
         "CONT-037",
@@ -245,7 +245,7 @@
     },
     {
       "code": "X03-Y01",
-      "x_mm": 350,
+      "x_mm": 283.33,
       "y_mm": 25,
       "levels": [
         "CONT-019",
@@ -257,7 +257,7 @@
     },
     {
       "code": "X04-Y01",
-      "x_mm": 500,
+      "x_mm": 400.0,
       "y_mm": 25,
       "levels": [
         "CONT-028",
@@ -269,7 +269,7 @@
     },
     {
       "code": "X05-Y01",
-      "x_mm": 650,
+      "x_mm": 516.67,
       "y_mm": 25,
       "levels": [
         "CONT-004",
@@ -281,7 +281,7 @@
     },
     {
       "code": "X06-Y01",
-      "x_mm": 800,
+      "x_mm": 633.33,
       "y_mm": 25,
       "levels": [
         "CONT-051",
@@ -293,7 +293,7 @@
     },
     {
       "code": "X07-Y01",
-      "x_mm": 950,
+      "x_mm": 750.0,
       "y_mm": 25,
       "levels": [
         "CONT-059",
@@ -305,7 +305,7 @@
     },
     {
       "code": "X01-Y02",
-      "x_mm": 50,
+      "x_mm": 50.0,
       "y_mm": 100,
       "levels": [
         "CONT-027",
@@ -317,7 +317,7 @@
     },
     {
       "code": "X02-Y02",
-      "x_mm": 200,
+      "x_mm": 166.67,
       "y_mm": 100,
       "levels": [
         "CONT-014",
@@ -329,7 +329,7 @@
     },
     {
       "code": "X03-Y02",
-      "x_mm": 350,
+      "x_mm": 283.33,
       "y_mm": 100,
       "levels": [
         "CONT-060",
@@ -341,7 +341,7 @@
     },
     {
       "code": "X04-Y02",
-      "x_mm": 500,
+      "x_mm": 400.0,
       "y_mm": 100,
       "levels": [
         "CONT-015",
@@ -353,7 +353,7 @@
     },
     {
       "code": "X05-Y02",
-      "x_mm": 650,
+      "x_mm": 516.67,
       "y_mm": 100,
       "levels": [
         "CONT-011",
@@ -365,7 +365,7 @@
     },
     {
       "code": "X06-Y02",
-      "x_mm": 800,
+      "x_mm": 633.33,
       "y_mm": 100,
       "levels": [
         "CONT-053",
@@ -377,7 +377,7 @@
     },
     {
       "code": "X07-Y02",
-      "x_mm": 950,
+      "x_mm": 750.0,
       "y_mm": 100,
       "levels": [
         "CONT-025",
@@ -389,7 +389,7 @@
     },
     {
       "code": "X01-Y03",
-      "x_mm": 50,
+      "x_mm": 50.0,
       "y_mm": 175,
       "levels": [
         "CONT-022",
@@ -401,7 +401,7 @@
     },
     {
       "code": "X02-Y03",
-      "x_mm": 200,
+      "x_mm": 166.67,
       "y_mm": 175,
       "levels": [
         null,
@@ -413,7 +413,7 @@
     },
     {
       "code": "X03-Y03",
-      "x_mm": 350,
+      "x_mm": 283.33,
       "y_mm": 175,
       "levels": [
         "CONT-042",
@@ -425,7 +425,7 @@
     },
     {
       "code": "X04-Y03",
-      "x_mm": 500,
+      "x_mm": 400.0,
       "y_mm": 175,
       "levels": [
         "CONT-057",
@@ -437,7 +437,7 @@
     },
     {
       "code": "X05-Y03",
-      "x_mm": 650,
+      "x_mm": 516.67,
       "y_mm": 175,
       "levels": [
         "CONT-033",
@@ -449,7 +449,7 @@
     },
     {
       "code": "X06-Y03",
-      "x_mm": 800,
+      "x_mm": 633.33,
       "y_mm": 175,
       "levels": [
         "CONT-026",
@@ -461,7 +461,7 @@
     },
     {
       "code": "X07-Y03",
-      "x_mm": 950,
+      "x_mm": 750.0,
       "y_mm": 175,
       "levels": [
         null,
@@ -473,7 +473,7 @@
     },
     {
       "code": "X01-Y04",
-      "x_mm": 50,
+      "x_mm": 50.0,
       "y_mm": 250,
       "levels": [
         "CONT-007",
@@ -485,7 +485,7 @@
     },
     {
       "code": "X02-Y04",
-      "x_mm": 200,
+      "x_mm": 166.67,
       "y_mm": 250,
       "levels": [
         "CONT-034",
@@ -497,7 +497,7 @@
     },
     {
       "code": "X03-Y04",
-      "x_mm": 350,
+      "x_mm": 283.33,
       "y_mm": 250,
       "levels": [
         "CONT-023",
@@ -509,7 +509,7 @@
     },
     {
       "code": "X04-Y04",
-      "x_mm": 500,
+      "x_mm": 400.0,
       "y_mm": 250,
       "levels": [
         "CONT-010",
@@ -521,7 +521,7 @@
     },
     {
       "code": "X05-Y04",
-      "x_mm": 650,
+      "x_mm": 516.67,
       "y_mm": 250,
       "levels": [
         "CONT-048",
@@ -533,7 +533,7 @@
     },
     {
       "code": "X06-Y04",
-      "x_mm": 800,
+      "x_mm": 633.33,
       "y_mm": 250,
       "levels": [
         "CONT-021",
@@ -545,7 +545,7 @@
     },
     {
       "code": "X07-Y04",
-      "x_mm": 950,
+      "x_mm": 750.0,
       "y_mm": 250,
       "levels": [
         null,
@@ -557,7 +557,7 @@
     },
     {
       "code": "X01-Y05",
-      "x_mm": 50,
+      "x_mm": 50.0,
       "y_mm": 325,
       "levels": [
         null,
@@ -569,7 +569,7 @@
     },
     {
       "code": "X02-Y05",
-      "x_mm": 200,
+      "x_mm": 166.67,
       "y_mm": 325,
       "levels": [
         "CONT-054",
@@ -581,7 +581,7 @@
     },
     {
       "code": "X03-Y05",
-      "x_mm": 350,
+      "x_mm": 283.33,
       "y_mm": 325,
       "levels": [
         "CONT-058",
@@ -593,7 +593,7 @@
     },
     {
       "code": "X04-Y05",
-      "x_mm": 500,
+      "x_mm": 400.0,
       "y_mm": 325,
       "levels": [
         "CONT-024",
@@ -605,7 +605,7 @@
     },
     {
       "code": "X05-Y05",
-      "x_mm": 650,
+      "x_mm": 516.67,
       "y_mm": 325,
       "levels": [
         "CONT-012",
@@ -617,7 +617,7 @@
     },
     {
       "code": "X06-Y05",
-      "x_mm": 800,
+      "x_mm": 633.33,
       "y_mm": 325,
       "levels": [
         "CONT-017",
@@ -629,7 +629,7 @@
     },
     {
       "code": "X07-Y05",
-      "x_mm": 950,
+      "x_mm": 750.0,
       "y_mm": 325,
       "levels": [
         "CONT-038",
@@ -641,7 +641,7 @@
     },
     {
       "code": "X01-Y06",
-      "x_mm": 50,
+      "x_mm": 50.0,
       "y_mm": 400,
       "levels": [
         "CONT-029",
@@ -653,7 +653,7 @@
     },
     {
       "code": "X02-Y06",
-      "x_mm": 200,
+      "x_mm": 166.67,
       "y_mm": 400,
       "levels": [
         "CONT-047",
@@ -665,7 +665,7 @@
     },
     {
       "code": "X03-Y06",
-      "x_mm": 350,
+      "x_mm": 283.33,
       "y_mm": 400,
       "levels": [
         "CONT-052",
@@ -677,7 +677,7 @@
     },
     {
       "code": "X04-Y06",
-      "x_mm": 500,
+      "x_mm": 400.0,
       "y_mm": 400,
       "levels": [
         "CONT-031",
@@ -689,7 +689,7 @@
     },
     {
       "code": "X05-Y06",
-      "x_mm": 650,
+      "x_mm": 516.67,
       "y_mm": 400,
       "levels": [
         "CONT-036",
@@ -701,7 +701,7 @@
     },
     {
       "code": "X06-Y06",
-      "x_mm": 800,
+      "x_mm": 633.33,
       "y_mm": 400,
       "levels": [
         "CONT-041",
@@ -713,7 +713,7 @@
     },
     {
       "code": "X07-Y06",
-      "x_mm": 950,
+      "x_mm": 750.0,
       "y_mm": 400,
       "levels": [
         "CONT-003",
@@ -725,7 +725,7 @@
     },
     {
       "code": "X01-Y07",
-      "x_mm": 50,
+      "x_mm": 50.0,
       "y_mm": 475,
       "levels": [
         "CONT-055",
@@ -737,7 +737,7 @@
     },
     {
       "code": "X02-Y07",
-      "x_mm": 200,
+      "x_mm": 166.67,
       "y_mm": 475,
       "levels": [
         "CONT-009",
@@ -749,7 +749,7 @@
     },
     {
       "code": "X03-Y07",
-      "x_mm": 350,
+      "x_mm": 283.33,
       "y_mm": 475,
       "levels": [
         "CONT-005",
@@ -761,7 +761,7 @@
     },
     {
       "code": "X04-Y07",
-      "x_mm": 500,
+      "x_mm": 400.0,
       "y_mm": 475,
       "levels": [
         "CONT-008",
@@ -773,7 +773,7 @@
     },
     {
       "code": "X05-Y07",
-      "x_mm": 650,
+      "x_mm": 516.67,
       "y_mm": 475,
       "levels": [
         "CONT-039",
@@ -785,7 +785,7 @@
     },
     {
       "code": "X06-Y07",
-      "x_mm": 800,
+      "x_mm": 633.33,
       "y_mm": 475,
       "levels": [
         "CONT-006",
@@ -797,7 +797,7 @@
     },
     {
       "code": "X07-Y07",
-      "x_mm": 950,
+      "x_mm": 750.0,
       "y_mm": 475,
       "levels": [
         "CONT-035",
@@ -806,6 +806,107 @@
         null,
         null
       ]
+    }
+  ],
+  "zones": [
+    {
+      "code": "STORAGE",
+      "name": "Storage zone",
+      "origin_x_mm": 0,
+      "origin_y_mm": 0,
+      "length_x_mm": 800,
+      "width_y_mm": 500
+    },
+    {
+      "code": "TRANSPORT",
+      "name": "Transport zone",
+      "origin_x_mm": 800,
+      "origin_y_mm": 0,
+      "length_x_mm": 200,
+      "width_y_mm": 500
+    }
+  ],
+  "transport_layout": {
+    "truck_bay_count": 7,
+    "truck_length_x_mm": 150,
+    "truck_width_y_mm": 50,
+    "deck_z_mm": 25,
+    "bay_gap_y_mm": 18.75,
+    "edge_margin_y_mm": 18.75,
+    "max_containers_per_truck": 1,
+    "cargo_position": "Centered on the rear deck, 25 mm toward negative X from the bay center"
+  },
+  "truck_bays": [
+    {
+      "code": "BAY-01",
+      "bay_number": 1,
+      "x_mm": 900,
+      "y_mm": 43.75,
+      "truck_id": "TRUCK-01"
+    },
+    {
+      "code": "BAY-02",
+      "bay_number": 2,
+      "x_mm": 900,
+      "y_mm": 112.5,
+      "truck_id": "TRUCK-02"
+    },
+    {
+      "code": "BAY-03",
+      "bay_number": 3,
+      "x_mm": 900,
+      "y_mm": 181.25,
+      "truck_id": null
+    },
+    {
+      "code": "BAY-04",
+      "bay_number": 4,
+      "x_mm": 900,
+      "y_mm": 250.0,
+      "truck_id": "TRUCK-03"
+    },
+    {
+      "code": "BAY-05",
+      "bay_number": 5,
+      "x_mm": 900,
+      "y_mm": 318.75,
+      "truck_id": null
+    },
+    {
+      "code": "BAY-06",
+      "bay_number": 6,
+      "x_mm": 900,
+      "y_mm": 387.5,
+      "truck_id": "TRUCK-04"
+    },
+    {
+      "code": "BAY-07",
+      "bay_number": 7,
+      "x_mm": 900,
+      "y_mm": 456.25,
+      "truck_id": null
+    }
+  ],
+  "trucks": [
+    {
+      "id": "TRUCK-01",
+      "bay_code": "BAY-01",
+      "container_id": null
+    },
+    {
+      "id": "TRUCK-02",
+      "bay_code": "BAY-02",
+      "container_id": null
+    },
+    {
+      "id": "TRUCK-03",
+      "bay_code": "BAY-04",
+      "container_id": null
+    },
+    {
+      "id": "TRUCK-04",
+      "bay_code": "BAY-06",
+      "container_id": null
     }
   ]
 }
