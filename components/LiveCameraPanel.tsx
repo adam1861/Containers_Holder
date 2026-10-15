@@ -47,6 +47,28 @@ function stopStream(stream: CameraStream) {
   stream?.getTracks().forEach((track) => track.stop());
 }
 
+function deviceOptionLabel(device: MediaDeviceInfo, index: number, allDevices: MediaDeviceInfo[]) {
+  const label = device.label || `Camera device ${index + 1}`;
+  const matchingDevices = allDevices.filter((candidate) => candidate.label === device.label);
+  if (!device.label || matchingDevices.length < 2) return label;
+  const duplicateNumber = matchingDevices.findIndex((candidate) => candidate.deviceId === device.deviceId) + 1;
+  return `${label} · ${duplicateNumber}`;
+}
+
+function cameraOpenError(error: unknown) {
+  if (!(error instanceof DOMException)) return "The browser could not open this camera. Check its connection and browser permissions.";
+  if (error.name === "NotAllowedError" || error.name === "SecurityError") {
+    return "Camera access was denied. Allow camera access for this site, then try again.";
+  }
+  if (error.name === "NotFoundError" || error.name === "OverconstrainedError") {
+    return "This camera is no longer available. Refresh the camera list and select it again.";
+  }
+  if (error.name === "NotReadableError" || error.name === "AbortError") {
+    return "The camera could not start. It may be busy or need to be reconnected.";
+  }
+  return `The browser could not open this camera (${error.name}). Check its connection and try again.`;
+}
+
 function DeviceVideo({ stream, label, onMediaElement }: { stream: MediaStream; label: string; onMediaElement: (element: CameraMediaElement | null) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const assignVideoRef = useCallback((element: HTMLVideoElement | null) => {
@@ -173,6 +195,7 @@ export default function LiveCameraPanel() {
 
       const deviceIds: [string, string] = [cameraDevices[0]?.deviceId || "", cameraDevices[1]?.deviceId || ""];
       setSelectedDeviceIds(deviceIds);
+      replaceDeviceStreams([null, null]);
       const opened = await Promise.all(cameraDevices.slice(0, 2).map(async (device) => {
         try {
           return await navigator.mediaDevices.getUserMedia({
@@ -206,28 +229,45 @@ export default function LiveCameraPanel() {
 
   async function chooseDevice(slot: 0 | 1, event: ChangeEvent<HTMLSelectElement>) {
     const deviceId = event.target.value;
+    if (deviceId === selectedDeviceIds[slot]) return;
     setCameraError("");
-    let nextStream: CameraStream = null;
-    if (deviceId) {
-      try {
-        nextStream = await navigator.mediaDevices.getUserMedia({
-          video: { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false,
-        });
-      } catch {
-        setCameraError("That camera could not be opened. Check its connection and browser permissions.");
-        return;
-      }
-    }
+    setIsConnecting(true);
+    const previousDeviceId = selectedDeviceIds[slot];
+    const streamsWithoutPrevious: [CameraStream, CameraStream] = [...deviceStreamsRef.current];
+    streamsWithoutPrevious[slot] = null;
+    replaceDeviceStreams(streamsWithoutPrevious);
 
-    setSelectedDeviceIds((current) => {
-      const next: [string, string] = [...current];
-      next[slot] = deviceId;
-      return next;
+    const openDevice = (id: string) => navigator.mediaDevices.getUserMedia({
+      video: { deviceId: { exact: id }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false,
     });
-    const nextStreams: [CameraStream, CameraStream] = [...deviceStreamsRef.current];
-    nextStreams[slot] = nextStream;
-    replaceDeviceStreams(nextStreams);
+
+    try {
+      const nextStream = deviceId ? await openDevice(deviceId) : null;
+      const nextStreams: [CameraStream, CameraStream] = [...deviceStreamsRef.current];
+      nextStreams[slot] = nextStream;
+      replaceDeviceStreams(nextStreams);
+      setSelectedDeviceIds((current) => {
+        const next: [string, string] = [...current];
+        next[slot] = deviceId;
+        return next;
+      });
+    } catch (error) {
+      let restoredStream: CameraStream = null;
+      if (previousDeviceId) {
+        try {
+          restoredStream = await openDevice(previousDeviceId);
+        } catch {
+          // Keep the slot offline when its previous device can no longer be reopened.
+        }
+      }
+      const restoredStreams: [CameraStream, CameraStream] = [...deviceStreamsRef.current];
+      restoredStreams[slot] = restoredStream;
+      replaceDeviceStreams(restoredStreams);
+      setCameraError(`${cameraOpenError(error)}${restoredStream ? " The previous camera feed was restored." : ""}`);
+    } finally {
+      setIsConnecting(false);
+    }
   }
 
   function disconnectBrowserCameras() {
@@ -358,7 +398,9 @@ export default function LiveCameraPanel() {
       <div className={`camera-feed-grid${viewMode !== "both" ? " camera-feed-grid-single" : ""}`}>
         {cameraSlots.map((slot) => {
           const camera = streamCameras[slot];
-          const deviceLabel = devices.find((device) => device.deviceId === selectedDeviceIds[slot])?.label;
+          const selectedDevice = devices.find((device) => device.deviceId === selectedDeviceIds[slot]);
+          const selectedDeviceIndex = selectedDevice ? devices.indexOf(selectedDevice) : -1;
+          const deviceLabel = selectedDevice ? deviceOptionLabel(selectedDevice, selectedDeviceIndex, devices) : undefined;
           const title = !streamMode && deviceLabel ? deviceLabel : camera.label;
           const stream = streamMode ? null : deviceStreams[slot];
           const hidden = viewMode !== "both" && viewMode !== slot;
@@ -416,9 +458,9 @@ export default function LiveCameraPanel() {
                     <option
                       key={device.deviceId}
                       value={device.deviceId}
-                      disabled={selectedDeviceIds[1 - slot] === device.deviceId}
+                      disabled={isConnecting || selectedDeviceIds[1 - slot] === device.deviceId}
                     >
-                      {device.label || `Camera device ${devices.indexOf(device) + 1}`}
+                      {deviceOptionLabel(device, devices.indexOf(device), devices)}
                     </option>
                   ))}
                 </select>
