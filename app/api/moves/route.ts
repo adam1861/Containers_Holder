@@ -37,7 +37,7 @@ function parseStep(value: unknown): PlannedMove | null {
 
 export async function POST(request: Request) {
   if (!process.env.DATABASE_URL) {
-    return Response.json({ error: "The local PostgreSQL connection is not configured." }, { status: 503 });
+    return Response.json({ error: "The PostgreSQL connection is not configured." }, { status: 503 });
   }
   let body: unknown;
   try {

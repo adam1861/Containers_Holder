@@ -1,14 +1,25 @@
 # Containers Holder
 
-A local Next.js, React, and Three.js viewer for a container workspace. It visualizes storage and transport zones, seven truck bays, containers, and container moves in 3D.
+A Next.js, React, and Three.js viewer for a container workspace. It visualizes storage and transport zones, seven truck bays, containers, and container moves in 3D. Run it locally with PostgreSQL or deploy it with a hosted PostgreSQL database.
+
+## Deploy to Vercel
+
+The app needs a remotely hosted PostgreSQL database for saved imports and moves. The local `DATABASE_URL` in `.env` points to `127.0.0.1` and cannot be used by Vercel.
+
+Follow [the Vercel deployment guide](docs/vercel-deployment.md) to provision the database, apply the SQL migrations, configure `DATABASE_URL`, and load the initial map. Vercel detects this as a Next.js project and uses the existing `npm run build` script.
 
 ## Features
 
-- Import an initial workspace JSON file into the local PostgreSQL database.
+- Import an initial workspace JSON file into PostgreSQL.
 - Select containers and destinations by clicking the map or entering their codes.
 - Move blockers above a selected container to the nearest available storage positions before moving the selected container.
 - Animate every move in 3D and save the ordered movement steps and final placements to PostgreSQL.
-- Keep the workspace and movement history on the local machine for offline operation after setup.
+- Show two optional live camera feeds beside the 3D yard view, with controls to focus either angle.
+- Keep workspace state and movement history in PostgreSQL; the local setup also supports offline use.
+
+## Yard cameras
+
+Select **Connect cameras** to grant this browser access to cameras connected to the computer. If the cameras provide network streams, set `NEXT_PUBLIC_CAMERA_1_URL` and `NEXT_PUBLIC_CAMERA_2_URL` before starting or building the app; optional labels and coverage names are in `.env.example`. These URLs are delivered to the browser, so use browser-playable MJPEG or video URLs. HLS playback depends on native browser support, and raw RTSP streams need a browser-compatible gateway first. Rebuild after changing `NEXT_PUBLIC_` settings.
 
 ## Run locally on Windows
 

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   if (!process.env.DATABASE_URL) {
-    return Response.json({ error: "The local PostgreSQL connection is not configured." }, { status: 503 });
+    return Response.json({ error: "The PostgreSQL connection is not configured." }, { status: 503 });
   }
   let client;
   try {
@@ -17,7 +17,7 @@ export async function GET() {
     return Response.json({ map }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     if (client) await client.query("ROLLBACK").catch(() => undefined);
-    return Response.json({ error: "Could not load the active workspace from local PostgreSQL." }, { status: 503 });
+    return Response.json({ error: "Could not load the active workspace from PostgreSQL." }, { status: 503 });
   } finally {
     client?.release();
   }

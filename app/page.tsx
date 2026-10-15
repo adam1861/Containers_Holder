@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import WorkspaceScene from "@/components/WorkspaceScene";
+import LiveCameraPanel from "@/components/LiveCameraPanel";
 import { applyMoveToMap, evaluateMove, getSimulationLengthXMm, getStackHeight, getTruckBayDisplayPosition, parseInitialWorkspace, type InitialWorkspace, type MoveRequest, type PlannedMove, type Selection } from "@/lib/workspace";
 
 const distributionNames: Record<number, string> = {
@@ -59,17 +60,17 @@ export default function Home() {
   const loadSample = useCallback(async () => {
     try {
       const response = await fetch("/api/workspace", { cache: "no-store" });
-      if (!response.ok) throw new Error("The local database has no active workspace map.");
+      if (!response.ok) throw new Error("The database has no active workspace map.");
       const payload = await response.json() as { map: unknown };
       const parsed = parseInitialWorkspace(payload.map);
-      applyMap(parsed, "Local PostgreSQL workspace", true, true);
+      applyMap(parsed, "Database workspace", true, true);
     } catch {
       try {
         const response = await fetch("/initialisation_aleatoire.json", { cache: "no-store" });
         if (!response.ok) throw new Error("The bundled sample map could not be loaded.");
         const parsed = parseInitialWorkspace(await response.json());
         applyMap(parsed, "initialisation_aleatoire.json", true, false);
-        setMoveMessage("Local PostgreSQL is unavailable. This JSON preview will not save movements.");
+        setMoveMessage("The database is unavailable. This JSON preview will not save movements.");
       } catch (loadError) {
         setMap(null);
         setFileName("No map loaded");
@@ -198,7 +199,7 @@ export default function Home() {
     setContainerCode(request.containerId);
     setDestinationCode("");
     if (isDatabaseBacked) {
-      setMoveMessage("Movement complete. Saving the new placements to local PostgreSQL…");
+      setMoveMessage("Movement complete. Saving the new placements to PostgreSQL…");
       try {
         const response = await fetch("/api/moves", {
           method: "POST",
@@ -213,7 +214,7 @@ export default function Home() {
         if (!response.ok || !payload.map) throw new Error(payload.error ?? "The database rejected the movement plan.");
         setMap(parseInitialWorkspace(payload.map));
         setIsDatabaseBacked(true);
-        setMoveMessage(`Move saved to local PostgreSQL · ${request.containerId} is now in ${request.toLocationCode}.`);
+        setMoveMessage(`Move saved to PostgreSQL · ${request.containerId} is now in ${request.toLocationCode}.`);
         setError("");
       } catch (saveError) {
         if (mapAtMoveStartRef.current) setMap(mapAtMoveStartRef.current);
@@ -341,6 +342,7 @@ export default function Home() {
               </article>
 
               <aside className="inspector-column">
+                <LiveCameraPanel />
                 <article className="inspector-card move-card">
                   <div className="panel-heading move-panel-heading">
                     <div><div className="eyebrow">TRANSFER SIMULATOR</div><h2>Move a container</h2></div>
@@ -469,10 +471,10 @@ export default function Home() {
                 <article className="source-card">
                   <div className="source-icon">{isDatabaseBacked ? "PG" : "JSON"}</div>
                   <div>
-                    <strong>{isDatabaseBacked ? "Local database" : "Browser preview"}</strong>
-                    <p>{isDatabaseBacked ? "Map and completed moves are stored on this machine." : "This map stays in your browser; completed moves are not saved."}</p>
+                    <strong>{isDatabaseBacked ? "Connected database" : "Browser preview"}</strong>
+                    <p>{isDatabaseBacked ? "Map and completed moves are stored in the connected database." : "This map stays in your browser; completed moves are not saved."}</p>
                   </div>
-                  <span className={`source-check ${isDatabaseBacked ? "source-check-live" : "source-check-preview"}`} aria-label={isDatabaseBacked ? "Saved locally" : "Preview only"}>{isDatabaseBacked ? "✓" : "·"}</span>
+                  <span className={`source-check ${isDatabaseBacked ? "source-check-live" : "source-check-preview"}`} aria-label={isDatabaseBacked ? "Saved to database" : "Preview only"}>{isDatabaseBacked ? "✓" : "·"}</span>
                 </article>
               </aside>
             </section>

@@ -117,6 +117,41 @@ h1 { margin-top: 7px; color: var(--ink); font: 800 30px/1.15 var(--display); let
 
 .inspector-column { display: flex; flex-direction: column; gap: 13px; }
 .inspector-card { padding: 16px; }
+.camera-card { border-top: 2px solid #df7043; }
+.camera-panel-heading { align-items: center; }
+.camera-live-status { display: inline-flex; align-items: center; gap: 5px; color: #899593; font: 500 7px/1 var(--mono); letter-spacing: .08em; }
+.camera-live-status i, .camera-feed-live i { width: 6px; height: 6px; border-radius: 50%; background: #a8b1ae; }
+.camera-live-status-on { color: #268875; }
+.camera-live-status-on i, .camera-feed-live i { background: #36a58d; box-shadow: 0 0 0 3px rgba(54,165,141,.13); }
+.camera-view-options, .camera-source-tabs { display: flex; gap: 4px; margin-top: 12px; padding: 3px; border: 1px solid #e8ece8; border-radius: 6px; background: #f8faf8; }
+.camera-view-options button, .camera-source-tabs button { min-width: 0; flex: 1; padding: 6px 4px; border: 1px solid transparent; border-radius: 4px; color: #788783; background: transparent; font: 500 8px var(--sans); cursor: pointer; }
+.camera-view-options button:hover, .camera-source-tabs button:hover { color: #345a54; }
+.camera-view-options button.camera-view-active, .camera-source-tabs button.camera-view-active { border-color: #e6c3ad; color: #b45731; background: #fff8f1; }
+.camera-connect-row { display: flex; gap: 6px; margin-top: 10px; }
+.camera-connect-button, .camera-disconnect-button { min-height: 30px; padding: 0 9px; border: 1px solid #df7043; border-radius: 5px; color: #fffaf6; background: #df7043; font: 600 8px var(--sans); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.camera-connect-button:hover { border-color: #c65c32; background: #c65c32; }
+.camera-connect-button:disabled { cursor: wait; opacity: .7; }
+.camera-disconnect-button { border-color: #e5eae7; color: #778783; background: #fff; }
+.camera-disconnect-button:hover { border-color: #cbd8d2; background: #f8faf8; }
+.camera-feed-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin-top: 10px; }
+.camera-feed-grid-single { grid-template-columns: minmax(0, 1fr); }
+.camera-feed-card { min-width: 0; overflow: hidden; border: 1px solid #e5e9e5; border-radius: 6px; background: #fbfcfa; }
+.camera-feed-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0; padding: 7px 8px; border-bottom: 1px solid #e9eeea; }
+.camera-feed-heading strong { overflow: hidden; color: #324a4b; font: 600 8px var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+.camera-feed-heading span { flex: 0 0 auto; color: #93a09d; font: 500 6px var(--mono); letter-spacing: .06em; }
+.camera-feed-screen { position: relative; display: grid; aspect-ratio: 16 / 9; overflow: hidden; place-items: center; background: linear-gradient(145deg, #e7ece7, #dbe3de); }
+.camera-feed-screen > img, .camera-feed-screen > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.camera-feed-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; color: #80908b; text-align: center; }
+.camera-feed-empty > span { color: #8ea39c; font-size: 18px; line-height: 1; }
+.camera-feed-empty strong { color: #62736f; font: 600 8px var(--sans); }
+.camera-feed-empty small { max-width: 210px; color: #8a9995; font-size: 7px; line-height: 1.4; }
+.camera-feed-live { position: absolute; top: 6px; left: 6px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 5px; border-radius: 3px; color: #fff; background: rgba(19,45,44,.78); font: 600 6px var(--mono); letter-spacing: .08em; }
+.camera-feed-live i { width: 5px; height: 5px; }
+.camera-device-select { width: 100%; min-height: 29px; padding: 0 7px; border: 0; border-top: 1px solid #e9eeea; outline: none; color: #647570; background: #fff; font: 400 8px var(--sans); }
+.camera-device-select:focus { box-shadow: inset 0 0 0 1px #93bdae; }
+.camera-error { margin-top: 8px; padding: 7px 8px; border: 1px solid #f1d2c4; border-radius: 5px; color: #a34d30; background: #fff7f2; font-size: 8px; line-height: 1.45; }
+.camera-panel-note { margin-top: 8px; color: #8b9994; font-size: 7px; line-height: 1.5; }
+.camera-secondary-connect { margin-top: 9px; }
 .move-card { border-top: 2px solid #52a894; }
 .move-panel-heading { align-items: center; }
 .move-route-icon { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #d8ebe5; border-radius: 7px; color: #2f8e7e; background: #f1faf6; font-size: 15px; }
@@ -249,6 +284,8 @@ h1 { margin-top: 7px; color: var(--ink); font: 800 30px/1.15 var(--display); let
   .viewer-footer { padding: 0 11px; font-size: 8px; }
   .footer-dimensions { gap: 4px; font-size: 8px; }
   .inspector-column { display: grid; grid-template-columns: 1fr; }
+  .camera-feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .camera-feed-grid-single { grid-template-columns: minmax(0, 1fr); }
   .page-footer { font-size: 7px; }
 }
 
@@ -330,3 +367,76 @@ h1 { color: var(--harbor); font-size: 34px; }
 .empty-state-card { border-color: #d9ded4; background: rgba(255,254,250,.96); box-shadow: 0 7px 24px rgba(35,51,43,.05); }
 .empty-state-icon { border-color: #edc0a0; background: #fff0e5; color: #ba5c34; }
 .empty-state-card h2 { color: var(--harbor); }
+.camera-card { border-top-color: var(--signal); }
+
+/* Keep the live camera beside the 3D map, with the three workspace controls on one row. */
+.dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.dashboard-grid > .viewer-card { grid-column: span 2; }
+.inspector-column { display: contents; }
+.dashboard-grid .inspector-column > .source-card { grid-column: 1 / -1; }
+
+.camera-feed-card-hidden { display: none; }
+.camera-role-field { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 3px 7px; border-bottom: 1px solid #e9eeea; color: #8b999c; font: 500 7px/1 var(--mono); letter-spacing: .08em; }
+.camera-role-field .camera-device-select { width: auto; min-width: 0; min-height: 27px; flex: 1; border: 0; padding-right: 2px; text-align: right; }
+.camera-angle-details, .stereo-analysis-card { margin-top: 9px; border: 1px solid #e4e9e4; border-radius: 6px; background: #fbfcf8; }
+.camera-angle-details > summary, .stereo-analysis-card > summary { display: flex; flex-direction: column; gap: 3px; padding: 9px; color: #344c4d; cursor: pointer; list-style-position: inside; }
+.camera-angle-details > summary { font: 600 8px var(--sans); }
+.camera-angle-tools { padding: 0 9px 9px; }
+.camera-goal-field { display: flex; flex-direction: column; gap: 5px; color: #8b999c; font: 500 7px/1.3 var(--mono); letter-spacing: .06em; }
+.camera-goal-field select, .stereo-calibration-fields input { width: 100%; min-height: 31px; border: 1px solid #dfe8e4; border-radius: 5px; padding: 0 7px; color: #405754; background: #fff; font: 400 8px var(--sans); }
+.camera-recommend-button, .stereo-analyze-button { min-height: 31px; margin-top: 7px; padding: 0 9px; border: 1px solid #cde4db; border-radius: 5px; color: #287967; background: #f1faf5; font: 600 8px var(--sans); cursor: pointer; }
+.camera-recommend-button:hover, .stereo-analyze-button:hover { background: #e7f5ed; }
+.camera-angle-notice { margin-top: 6px; color: #397b6e; font-size: 8px; line-height: 1.4; }
+.camera-angle-reference { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+.camera-angle-reference article { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px; border: 1px solid #e6ebe6; border-radius: 5px; background: #fff; }
+.camera-angle-reference strong { color: #3a5653; font-size: 7px; }
+.camera-angle-reference span, .camera-angle-reference small { color: #84928e; font-size: 7px; line-height: 1.4; }
+.camera-panel-note { line-height: 1.5; }
+
+.stereo-analysis-card > summary { list-style-position: outside; margin-left: 18px; padding-left: 1px; }
+.stereo-eyebrow { color: #a45b37; font: 500 7px/1.3 var(--mono); letter-spacing: .1em; }
+.stereo-analysis-card > summary strong { font: 700 9px var(--sans); }
+.stereo-analysis-card > summary small { color: #8b9994; font: 400 7px/1.4 var(--sans); }
+.stereo-analysis-body { padding: 0 9px 9px; }
+.stereo-calibration-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.stereo-calibration-fields label { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: #8b999c; font: 500 6px/1.35 var(--mono); letter-spacing: .04em; }
+.stereo-calibration-fields input { min-height: 29px; font-size: 8px; }
+.stereo-rectified-check { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; color: #748681; font-size: 7px; line-height: 1.45; }
+.stereo-rectified-check input { flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--teal); }
+.stereo-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.stereo-actions > button { min-height: 28px; font-size: 7px; }
+.stereo-capture-meta { margin-top: 8px; color: #8a9994; font: 400 7px var(--mono); }
+.stereo-image-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.stereo-image-pair > div { min-width: 0; }
+.stereo-image-pair > div > span { display: block; overflow: hidden; margin-bottom: 4px; color: #7d8c88; font: 500 6px/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.stereo-image-button, .stereo-image-output { position: relative; display: block; width: 100%; overflow: hidden; border: 1px solid #dfe7e2; border-radius: 4px; background: #e9eeea; }
+.stereo-image-button { padding: 0; cursor: crosshair; }
+.stereo-image-button img, .stereo-image-output img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: fill; }
+.stereo-point-marker { position: absolute; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 1px #293c3c; transform: translate(-50%, -50%); pointer-events: none; }
+.stereo-point-hint { margin-top: 6px; color: #85938f; font-size: 7px; line-height: 1.45; }
+.stereo-analyze-button:disabled { cursor: not-allowed; opacity: .55; }
+.stereo-result { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; padding: 8px; border: 1px solid #d1e8dc; border-radius: 5px; color: #347665; background: #f1faf4; }
+.stereo-result > span { font: 500 6px var(--mono); letter-spacing: .08em; }
+.stereo-result strong { font: 800 17px/1.1 var(--display); }
+.stereo-result small { color: #718b81; font-size: 7px; }
+.stereo-result-low { border-color: #edd9b9; color: #9a703b; background: #fff9ed; }
+.stereo-limit-note { margin-top: 8px; color: #9aa5a1; font-size: 7px; line-height: 1.5; }
+
+@media (max-width: 900px) and (min-width: 761px) {
+  .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-grid > .viewer-card, .dashboard-grid .inspector-column > .camera-card { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-grid > .viewer-card, .dashboard-grid .inspector-column > .camera-card,
+  .dashboard-grid .inspector-column > .move-card, .dashboard-grid .inspector-column > .selection-card,
+  .dashboard-grid .inspector-column > .distribution-card, .dashboard-grid .inspector-column > .source-card { grid-column: 1; }
+  .camera-angle-reference { grid-template-columns: 1fr; }
+  .camera-angle-reference article { display: grid; grid-template-columns: 90px 1fr; }
+  .camera-angle-reference small { grid-column: 2; }
+}
+
+@media (max-width: 420px) {
+  .stereo-calibration-fields { grid-template-columns: 1fr; }
+}
