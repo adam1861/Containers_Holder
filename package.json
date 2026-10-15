@@ -6,12 +6,15 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "predev": "node scripts/copy-onnx-runtime-assets.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-onnx-runtime-assets.mjs",
     "build": "next build",
     "start": "next start"
   },
   "dependencies": {
     "next": "16.3.8",
+    "onnxruntime-web": "^1.30.0",
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",

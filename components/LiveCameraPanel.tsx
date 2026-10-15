@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import StereoVisionPanel from "@/components/StereoVisionPanel";
+import YoloDetectionPanel from "@/components/YoloDetectionPanel";
 import type { StereoPairSnapshot } from "@/lib/stereo-vision";
 
 type ViewMode = "both" | 0 | 1;
@@ -166,6 +167,15 @@ export default function LiveCameraPanel() {
   const liveCount = streamMode
     ? streamCameras.filter((camera, index) => camera.url && streamOnline[index]).length
     : deviceStreams.filter(Boolean).length;
+
+  const detectionFeedLabels = cameraSlots.map((slot) => {
+    if (streamMode) return streamCameras[slot].label;
+    const device = devices.find((candidate) => candidate.deviceId === selectedDeviceIds[slot]);
+    return device ? deviceOptionLabel(device, devices.indexOf(device), devices) : streamCameras[slot].label;
+  }) as [string, string];
+  const detectionFeedsAvailable = cameraSlots.map((slot) => streamMode
+    ? Boolean(streamCameras[slot].url && streamOnline[slot])
+    : Boolean(deviceStreams[slot])) as [boolean, boolean];
 
   async function connectBrowserCameras() {
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -493,6 +503,12 @@ export default function LiveCameraPanel() {
           <p className="camera-panel-note">Recommendations use the roles you assign; the app does not yet detect occlusion from image content.</p>
         </div>
       </details>
+
+      <YoloDetectionPanel
+        mediaElementsRef={mediaElementsRef}
+        feedLabels={detectionFeedLabels}
+        feedsAvailable={detectionFeedsAvailable}
+      />
 
       <StereoVisionPanel pair={stereoPair} onCapture={captureStereoPair} captureError={stereoCaptureError} />
 

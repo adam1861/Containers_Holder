@@ -6,3 +6,4 @@ out/
 .env*
 !.env.example
 .vercel
+public/onnxruntime/
