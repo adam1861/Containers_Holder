@@ -356,6 +356,28 @@ export function getStackHeight(stack: Stack): number {
   return stack.levels.reduce((count, id) => count + (id === null ? 0 : 1), 0);
 }
 
+export function getSimulationLengthXMm(map: InitialWorkspace): number {
+  const twoTruckAprons = map.zones.storage.lengthXMm + 2 * (map.truckLayout.lengthXMm + 100);
+  return Math.max(map.workspace.lengthXMm, twoTruckAprons);
+}
+
+export function getTruckBayDisplayPosition(map: InitialWorkspace, bay: TruckBay): {
+  side: "left" | "right";
+  xMm: number;
+  yMm: number;
+  cargoXMm: number;
+} {
+  const leftBayCount = Math.floor(map.truckLayout.bayCount / 2);
+  const side = bay.bayNumber <= leftBayCount ? "left" : "right";
+  const bayIndex = side === "left" ? bay.bayNumber - 1 : bay.bayNumber - leftBayCount - 1;
+  const sideBayCount = side === "left" ? leftBayCount : map.truckLayout.bayCount - leftBayCount;
+  const simulationLengthXMm = getSimulationLengthXMm(map);
+  const xMm = side === "left" ? map.truckLayout.lengthXMm / 2 : simulationLengthXMm - map.truckLayout.lengthXMm / 2;
+  const yMm = ((bayIndex + 1) * map.workspace.widthYMm) / (sideBayCount + 1);
+  const cargoXMm = xMm + (side === "left" ? 1 : -1) * (map.truckLayout.lengthXMm / 6);
+  return { side, xMm, yMm, cargoXMm };
+}
+
 export function evaluateMove(map: InitialWorkspace, containerInput: string, destinationInput: string): MoveCheck {
   const requestedId = containerInput.trim().toUpperCase();
   const requestedDestination = destinationInput.trim().toUpperCase();
@@ -363,7 +385,7 @@ export function evaluateMove(map: InitialWorkspace, containerInput: string, dest
   const container = map.containers.find((item) => item.id.toUpperCase() === requestedId);
   if (!container) return { ok: false, message: `Container ${requestedId} is not in this workspace file.`, request: null };
 
-  if (!requestedDestination) return { ok: false, message: "Enter or choose a destination pile or truck.", request: null };
+  if (!requestedDestination) return { ok: false, message: "Enter or choose a storage position or truck.", request: null };
   const requestedDestinationStack = map.stacks.find((stack) => stack.code.toUpperCase() === requestedDestination);
   const selectedBay = map.truckBays.find((bay) => bay.code.toUpperCase() === requestedDestination);
   const requestedDestinationTruck = map.trucks.find((truck) => truck.id.toUpperCase() === requestedDestination)

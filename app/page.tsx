@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import WorkspaceScene from "@/components/WorkspaceScene";
-import { applyMoveToMap, evaluateMove, getStackHeight, parseInitialWorkspace, type InitialWorkspace, type MoveRequest, type PlannedMove, type Selection } from "@/lib/workspace";
+import { applyMoveToMap, evaluateMove, getSimulationLengthXMm, getStackHeight, getTruckBayDisplayPosition, parseInitialWorkspace, type InitialWorkspace, type MoveRequest, type PlannedMove, type Selection } from "@/lib/workspace";
 
 const distributionNames: Record<number, string> = {
   0: "Empty",
@@ -144,12 +144,8 @@ export default function Home() {
     if (!map) return null;
     const heights = map.stacks.map(getStackHeight);
     const placedInStorage = heights.reduce((sum, height) => sum + height, 0);
-    const inTrucks = map.trucks.filter((truck) => truck.containerId !== null).length;
     return {
-      placed: placedInStorage + inTrucks,
-      inTrucks,
-      presentTrucks: map.trucks.length,
-      emptyBays: map.truckBays.length - map.trucks.length,
+      placed: placedInStorage + map.trucks.filter((truck) => truck.containerId !== null).length,
       empty: heights.filter((height) => height === 0).length,
       occupied: heights.filter((height) => height > 0).length,
       maxHeight: Math.max(0, ...heights),
@@ -234,25 +230,30 @@ export default function Home() {
   }, [isDatabaseBacked]);
 
   const selectedStack = map?.stacks.find((stack) => selection?.locationType === "storage" && stack.code === selection.locationCode) ?? null;
-  const selectedTruck = map?.trucks.find((truck) => selection?.locationType === "truck" && truck.id === selection.locationCode) ?? null;
-  const selectedBay = map?.truckBays.find((bay) => (
-    (selection?.locationType === "bay" && bay.code === selection.locationCode) ||
-    (selectedTruck !== null && bay.code === selectedTruck.bayCode)
-  )) ?? null;
   const selectedHeight = selectedStack ? getStackHeight(selectedStack) : 0;
   const selectedContainers = selectedStack?.levels.filter((id): id is string => id !== null) ?? [];
+  const selectedTruck = map?.trucks.find((truck) => selection?.locationType === "truck" && truck.id === selection.locationCode) ?? null;
+  const selectedBay = map?.truckBays.find((bay) => bay.code === (
+    selectedTruck?.bayCode ?? (selection?.locationType === "bay" ? selection.locationCode : "")
+  )) ?? null;
+  const simulationLengthMm = map ? getSimulationLengthXMm(map) : 0;
 
   return (
     <main className="app-shell">
       <header className="topbar">
         <div className="brand-lockup">
-          <div className="brand-mark" aria-hidden="true"><span /><span /><span /><span /></div>
+          <div className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M6 26V7h20v19M6 12h20M11 12v14M21 12v14" />
+              <path className="brand-hook" d="M16 7v7h-3" />
+            </svg>
+          </div>
           <div className="brand-copy">
             <strong>PORTIQUE</strong>
-            <span>WORKSPACE VIEWER</span>
+            <span>YARD OPERATIONS</span>
           </div>
         </div>
-        <div className="topbar-center"><span className="status-dot" /> {isDatabaseBacked ? "Local PostgreSQL · movements saved" : "JSON preview · browser only"}</div>
+        <div className="topbar-center"><span className={`status-dot ${isDatabaseBacked ? "status-dot-live" : "status-dot-preview"}`} /> {isDatabaseBacked ? "LOCAL SYSTEM · MOVEMENTS SAVED" : "PREVIEW MODE · MOVEMENTS NOT SAVED"}</div>
         <div className="topbar-actions">
           <span className="local-badge">LOCAL</span>
           <button className="button button-primary" onClick={() => fileInputRef.current?.click()} disabled={isAnimating}>
@@ -265,9 +266,9 @@ export default function Home() {
       <div className="page-content">
         <section className="page-heading">
           <div>
-            <div className="eyebrow"><span className="eyebrow-line" /> INITIAL WORKSPACE</div>
+            <div className="eyebrow"><span className="eyebrow-line" /> YARD MAP <span className="eyebrow-divider">/</span> OVERVIEW</div>
             <h1>Container map</h1>
-            <p className="page-subtitle">Inspect your starting layout in a navigable 3D view.</p>
+              <p className="page-subtitle">Track storage and side truck lanes, then simulate transfers with the gantry.</p>
           </div>
           <div className="file-summary">
             <div className="file-icon" aria-hidden="true">{`{ }`}</div>
@@ -297,8 +298,8 @@ export default function Home() {
               </article>
               <article className="metric-card">
                 <div className="metric-icon metric-icon-gold">↔</div>
-                <div className="metric-copy"><span>Trucks present</span><strong>{stats.presentTrucks}<small> / {map.truckLayout.bayCount}</small></strong></div>
-                <span className="metric-foot">{stats.emptyBays} EMPTY BAYS</span>
+                <div className="metric-copy"><span>Gantry robot</span><strong>1<small> unit</small></strong></div>
+                <span className="metric-foot">{map.trucks.length} TRUCKS · BOTH SIDES</span>
               </article>
               <article className="metric-card">
                 <div className="metric-icon metric-icon-violet">↥</div>
@@ -312,8 +313,8 @@ export default function Home() {
                 <div className="viewer-header">
                   <div>
                     <div className="eyebrow">SPATIAL VIEW <span className="live-tag"><i /> READY</span></div>
-                    <h2>Storage and transport zones</h2>
-                    <p>{map.zones.storage.lengthXMm / 10} × {map.zones.storage.widthYMm / 10} cm storage <span className="dot-separator">·</span> {map.zones.transport.lengthXMm / 10} × {map.zones.transport.widthYMm / 10} cm transport</p>
+                    <h2>Storage and side truck lanes</h2>
+                    <p>{map.workspace.widthYMm / 10} × {map.workspace.lengthXMm / 10} cm storage <span className="dot-separator">·</span> truck aprons left and right of the gantry</p>
                   </div>
                   <button className="button button-secondary" onClick={() => setResetKey((current) => current + 1)} disabled={isAnimating}>
                     <span className="reset-icon">⟳</span> Reset view
@@ -328,14 +329,14 @@ export default function Home() {
                 >
                   <WorkspaceScene map={map} onSelect={handleSelection} moveRequest={moveRequest} onMoveComplete={handleMoveComplete} resetKey={resetKey} />
                   {isDragging && <div className="drop-overlay"><div className="drop-overlay-icon">↓</div><strong>Drop your JSON map</strong><span>The new initial state will replace this view.</span></div>}
-                  <div className="scene-caption scene-caption-top"><span className="caption-pulse" /> 3D WORKSPACE <span className="caption-divider" /> {map.zones.storage.lengthXMm} mm STORAGE · {map.zones.transport.lengthXMm} mm TRANSPORT · {stats.presentTrucks}/{map.truckLayout.bayCount} TRUCKS</div>
-                  <div className="scene-caption scene-caption-bottom">Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Select a pile, truck, or bay</div>
-                  <div className="axis-x"><span>X</span> 0 — {map.workspace.lengthXMm} mm</div>
-                  <div className="axis-y"><span>Y</span> 0 — {map.workspace.widthYMm} mm</div>
+                  <div className="scene-caption scene-caption-top"><span className="caption-pulse" /> 3D WORKSPACE <span className="caption-divider" /> {map.workspace.lengthXMm} mm STORAGE · {map.trucks.length} TRUCKS</div>
+                  <div className="scene-caption scene-caption-bottom">Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Select a pile, truck, or container</div>
+                  <div className="axis-x"><span>X</span> 0 — {simulationLengthMm} mm</div>
+                  <div className="axis-y"><span>Y</span> 0 — {map.workspace.lengthXMm} mm</div>
                 </div>
                 <div className="viewer-footer">
-                  <div className="legend"><span className="legend-swatch" /> Container <span className="legend-empty" /> Empty location <span className="legend-truck" /> Truck</div>
-                  <div className="footer-dimensions"><span>↔ X</span> {map.workspace.lengthXMm} mm <span className="footer-divider" /> <span>↕ Y</span> {map.workspace.widthYMm} mm</div>
+                  <div className="legend"><span className="legend-swatch" /> Container <span className="legend-empty" /> Empty location <span className="legend-truck" /> Truck <span className="legend-robot" /> Gantry robot</div>
+                  <div className="footer-dimensions"><span>↔ X</span> {simulationLengthMm} mm <span className="footer-divider" /> <span>↕ Y</span> {map.workspace.lengthXMm} mm</div>
                 </div>
               </article>
 
@@ -367,21 +368,20 @@ export default function Home() {
                     </label>
                     <div className="move-path-indicator"><span /> <b>TO</b> <span /></div>
                     <label className="move-field" htmlFor="destination-code">
-                      <span>DESTINATION · PILE OR TRUCK {mapPickTarget === "destination" && <i>MAP PICK</i>}</span>
+                      <span>DESTINATION · STORAGE OR TRUCK {mapPickTarget === "destination" && <i>MAP PICK</i>}</span>
                       <input
                         id="destination-code"
                         list="destination-code-list"
                         value={destinationCode}
                         onFocus={() => setMapPickTarget("destination")}
                         onChange={(event) => { setDestinationCode(event.target.value); setMoveMessage(""); }}
-                        placeholder="Type or choose a pile or truck"
+                        placeholder="Choose a pile or available truck"
                         autoComplete="off"
                         disabled={isAnimating}
                       />
                       <datalist id="destination-code-list">
                         {map.stacks.map((stack) => <option value={stack.code} key={stack.code} />)}
-                        {map.trucks.map((truck) => <option value={truck.id} label={truck.bayCode} key={truck.id} />)}
-                        {map.truckBays.map((bay) => <option value={bay.code} key={bay.code} />)}
+                        {map.trucks.map((truck) => <option value={truck.id} key={truck.id} label={truck.bayCode} />)}
                       </datalist>
                     </label>
                   </div>
@@ -392,7 +392,7 @@ export default function Home() {
                   <button className="button button-primary move-submit" onClick={handleSimulateMove} disabled={!moveCheck.ok || isAnimating}>
                     {isAnimating ? "Simulating movement…" : "Simulate move"}<span>↗</span>
                   </button>
-                  <p className="move-note">Containers above your choice move to the nearest open storage piles first. A truck must be present and empty.</p>
+                  <p className="move-note">The gantry lifts and carries containers between piles and side lane trucks. Blockers are staged on open piles first.</p>
                 </article>
 
                 <article className="inspector-card selection-card">
@@ -400,14 +400,35 @@ export default function Home() {
                     <div><div className="eyebrow">INSPECTOR</div><h2>Selection</h2></div>
                     {selection && <span className="selected-indicator">SELECTED</span>}
                   </div>
-                  {selectedStack ? (
+                  {selectedBay ? (
+                    <div className="selection-details">
+                      <div className="selection-title-row">
+                        <div className="stack-symbol">{selectedTruck ? "▰" : "○"}</div>
+                        <div><span className="mini-label">{selectedTruck ? `TRUCK · ${getTruckBayDisplayPosition(map, selectedBay).side.toUpperCase()} APRON` : "EMPTY TRUCK BAY"}</span><strong>{selectedTruck?.id ?? selectedBay.code}</strong></div>
+                      </div>
+                      <div className="detail-grid">
+                        <div><span>Bay</span><strong>{selectedBay.code}</strong></div>
+                        <div><span>Side</span><strong>{getTruckBayDisplayPosition(map, selectedBay).side}</strong></div>
+                        <div><span>Truck</span><strong>{selectedTruck ? "Parked" : "Not assigned"}</strong></div>
+                        <div><span>Cargo</span><strong>{selectedTruck?.containerId ? "Loaded" : "Available"}</strong></div>
+                      </div>
+                      {selectedTruck?.containerId ? (
+                        <div className="selected-container">
+                          <span className="selected-container-swatch" />
+                          <div><span className="mini-label">CONTAINER ON TRUCK</span><strong>{selectedTruck.containerId}</strong></div>
+                        </div>
+                      ) : (
+                        <div className="empty-location-note">{selectedTruck ? "This truck is ready to receive a container." : "This bay has no truck assigned."}</div>
+                      )}
+                    </div>
+                  ) : selectedStack ? (
                     <div className="selection-details">
                       <div className="selection-title-row">
                         <div className="stack-symbol">{selectedHeight === 0 ? "○" : "▤"}</div>
                         <div><span className="mini-label">BASE POSITION</span><strong>{selectedStack.code}</strong></div>
                       </div>
                       <div className="detail-grid">
-                        <div><span>Position X</span><strong>{selectedStack.xMm} <small>mm</small></strong></div>
+                        <div><span>Position X</span><strong>{selectedStack.xMm + (simulationLengthMm - map.zones.storage.lengthXMm) / 2 - map.zones.storage.originXMm} <small>mm</small></strong></div>
                         <div><span>Position Y</span><strong>{selectedStack.yMm} <small>mm</small></strong></div>
                         <div><span>Pile height</span><strong>{selectedHeight} <small>/ {map.layout.maxLevels}</small></strong></div>
                         <div><span>Available levels</span><strong>{map.layout.maxLevels - selectedHeight}</strong></div>
@@ -423,43 +444,8 @@ export default function Home() {
                         <div className="empty-location-note">This base position is empty and available.</div>
                       )}
                     </div>
-                  ) : selectedTruck && selectedBay ? (
-                    <div className="selection-details">
-                      <div className="selection-title-row">
-                        <div className="stack-symbol">▰</div>
-                        <div><span className="mini-label">TRUCK · {selectedBay.code}</span><strong>{selectedTruck.id}</strong></div>
-                      </div>
-                      <div className="detail-grid">
-                        <div><span>Bay center X</span><strong>{selectedBay.xMm} <small>mm</small></strong></div>
-                        <div><span>Bay center Y</span><strong>{selectedBay.yMm} <small>mm</small></strong></div>
-                        <div><span>Truck footprint</span><strong>{map.truckLayout.lengthXMm} × {map.truckLayout.widthYMm} <small>mm</small></strong></div>
-                        <div><span>Capacity</span><strong>1 <small>container</small></strong></div>
-                      </div>
-                      {selectedTruck.containerId ? (
-                        <div className="selected-container">
-                          <span className="selected-container-swatch" />
-                          <div><span className="mini-label">ON TRUCK</span><strong>{selectedTruck.containerId}</strong></div>
-                        </div>
-                      ) : (
-                        <div className="empty-location-note">Truck is present and ready to receive one container.</div>
-                      )}
-                    </div>
-                  ) : selection?.locationType === "bay" && selectedBay ? (
-                    <div className="selection-details">
-                      <div className="selection-title-row">
-                        <div className="stack-symbol">○</div>
-                        <div><span className="mini-label">EMPTY TRUCK BAY</span><strong>{selectedBay.code}</strong></div>
-                      </div>
-                      <div className="detail-grid">
-                        <div><span>Bay center X</span><strong>{selectedBay.xMm} <small>mm</small></strong></div>
-                        <div><span>Bay center Y</span><strong>{selectedBay.yMm} <small>mm</small></strong></div>
-                        <div><span>Truck footprint</span><strong>{map.truckLayout.lengthXMm} × {map.truckLayout.widthYMm} <small>mm</small></strong></div>
-                        <div><span>State</span><strong>Available</strong></div>
-                      </div>
-                      <div className="empty-location-note">No truck is parked here yet. Select a bay that contains a truck to send it a container.</div>
-                    </div>
                   ) : (
-                    <div className="selection-empty"><div className="selection-empty-icon">⌖</div><strong>No position selected</strong><p>Click a container or an empty marker in the 3D map to inspect its location.</p></div>
+                    <div className="selection-empty"><div className="selection-empty-icon">⌖</div><strong>No position selected</strong><p>Click a pile, truck, or empty bay in the 3D map to inspect its location.</p></div>
                   )}
                 </article>
 
@@ -481,14 +467,17 @@ export default function Home() {
                 </article>
 
                 <article className="source-card">
-                  <div className="source-icon">JSON</div>
-                  <div><strong>Local preview</strong><p>Your file is processed in this browser. Nothing is uploaded.</p></div>
-                  <span className="source-check">✓</span>
+                  <div className="source-icon">{isDatabaseBacked ? "PG" : "JSON"}</div>
+                  <div>
+                    <strong>{isDatabaseBacked ? "Local database" : "Browser preview"}</strong>
+                    <p>{isDatabaseBacked ? "Map and completed moves are stored on this machine." : "This map stays in your browser; completed moves are not saved."}</p>
+                  </div>
+                  <span className={`source-check ${isDatabaseBacked ? "source-check-live" : "source-check-preview"}`} aria-label={isDatabaseBacked ? "Saved locally" : "Preview only"}>{isDatabaseBacked ? "✓" : "·"}</span>
                 </article>
               </aside>
             </section>
 
-            <footer className="page-footer"><span>PORTIQUE <i>·</i> INITIAL STATE VIEWER</span><span>WORKSPACE ORIGIN <b>LOWER LEFT</b></span></footer>
+            <footer className="page-footer"><span>PORTIQUE <i>·</i> YARD OPERATIONS</span><span>COORDINATES <b>LOWER LEFT ORIGIN</b></span></footer>
           </>
         ) : (
           <section className="empty-state-card">
